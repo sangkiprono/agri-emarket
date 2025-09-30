@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>Fresh Farm Products Direct to You</h1>
+        <p>Connect with local farmers and get the freshest produce delivered to your doorstep</p>
+        <div class="hero-buttons">
+            <a href="{{ url_for('products') }}" class="btn btn-primary">Shop Now</a>
+            <a href="{{ url_for('register') }}" class="btn btn-secondary">Sell Products</a>
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <div class="container">
+        <h2>Why Choose Agri E-Market?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>🚜 Direct from Farmers</h3>
+                <p>Buy directly from local farmers, no middlemen</p>
+            </div>
+            <div class="feature-card">
+                <h3>💰 Fair Prices</h3>
+                <p>Better prices for both farmers and consumers</p>
+            </div>
+            <div class="feature-card">
+                <h3>📦 Fresh Delivery</h3>
+                <p>Fresh products delivered to your location</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

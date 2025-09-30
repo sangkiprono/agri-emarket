@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="admin-dashboard">
+    <h1>Admin Dashboard</h1>
+    
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Users</h3>
+            <p class="stat-number">{{ stats.total_users }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Products</h3>
+            <p class="stat-number">{{ stats.total_products }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Orders</h3>
+            <p class="stat-number">{{ stats.total_orders }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Pending Farmers</h3>
+            <p class="stat-number">{{ stats.pending_farmers }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Pending Products</h3>
+            <p class="stat-number">{{ stats.pending_products }}</p>
+        </div>
+    </div>
+
+    <!-- Pending Approvals -->
+    <div class="admin-section">
+        <h2>Pending Farmer Approvals</h2>
+        {% if pending_farmers %}
+        <div class="approval-list">
+            {% for farmer in pending_farmers %}
+            <div class="approval-item">
+                <div class="user-info">
+                    <h4>{{ farmer.full_name }}</h4>
+                    <p>{{ farmer.username }} • {{ farmer.email }}</p>
+                    <p>{{ farmer.location }} • {{ farmer.contact }}</p>
+                    <p><strong>Farm:</strong> {{ farmer.farm_details }}</p>
+                </div>
+                <a href="{{ url_for('approve_user', user_id=farmer.id) }}" class="btn btn-primary">Approve</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>No pending farmer approvals.</p>
+        {% endif %}
+    </div>
+
+    <div class="admin-section">
+        <h2>Pending Product Approvals</h2>
+        {% if pending_products %}
+        <div class="approval-list">
+            {% for product in pending_products %}
+            <div class="approval-item">
+                <div class="product-info">
+                    <h4>{{ product.name }}</h4>
+                    <p>${{ "%.2f"|format(product.price) }} / {{ product.unit }}</p>
+                    <p>Available: {{ product.availability }}</p>
+                    <p><strong>Farmer:</strong> {{ product.full_name }} ({{ product.username }})</p>
+                    <p>{{ product.description }}</p>
+                </div>
+                <a href="{{ url_for('approve_product', product_id=product.id) }}" class="btn btn-primary">Approve</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>No pending product approvals.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

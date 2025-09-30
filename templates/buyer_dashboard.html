@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Buyer Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- Header Section -->
+    <div class="dashboard-header">
+        <div class="welcome-section">
+            <h1>Welcome back, {{ session.full_name }}! 👋</h1>
+            <p>Here's your shopping overview</p>
+        </div>
+        <div class="header-actions">
+            <a href="{{ url_for('products') }}" class="btn btn-primary">
+                <i class="fas fa-store"></i> Browse Products
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon cart">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ cart_count }}</h3>
+                <p>Items in Cart</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon orders">
+                <i class="fas fa-box"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ order_count }}</h3>
+                <p>Total Orders</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon pending">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ pending_orders }}</h3>
+                <p>Pending Orders</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon completed">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ completed_orders }}</h3>
+                <p>Completed Orders</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="dashboard-grid">
+        <!-- Recent Orders Section -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h2><i class="fas fa-history"></i> Recent Orders</h2>
+                {% if recent_orders %}
+                <a href="#" class="view-all">View All</a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if recent_orders %}
+                <div class="orders-list">
+                    {% for order in recent_orders %}
+                    <div class="order-item">
+                        <div class="order-main">
+                            <div class="order-id">Order #{{ order.id }}</div>
+                            <div class="order-amount">${{ "%.2f"|format(order.total_amount) }}</div>
+                        </div>
+                        <div class="order-details">
+                            <span class="status-badge status-{{ order.status }}">
+                                {{ order.status|title }}
+                            </span>
+                            <span class="order-date">{{ order.created_at[:10] }}</span>
+                        </div>
+                        <div class="order-actions">
+                            <button class="btn-icon" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-shopping-bag"></i>
+                    <h3>No orders yet</h3>
+                    <p>Start shopping to see your orders here</p>
+                    <a href="{{ url_for('products') }}" class="btn btn-primary">Start Shopping</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+            </div>
+            <div class="card-body">
+                <div class="actions-grid">
+                    <a href="{{ url_for('products') }}" class="action-item">
+                        <div class="action-icon">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <span>Browse Products</span>
+                    </a>
+                    
+                    <a href="{{ url_for('cart') }}" class="action-item">
+                        <div class="action-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <span>View Cart</span>
+                        {% if cart_count > 0 %}
+                        <span class="action-badge">{{ cart_count }}</span>
+                        {% endif %}
+                    </a>
+                    
+                    <a href="#" class="action-item">
+                        <div class="action-icon">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <span>Order History</span>
+                    </a>
+                    
+                    <a href="#" class="action-item">
+                        <div class="action-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <span>Profile</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommended Products -->
+        <div class="dashboard-card full-width">
+            <div class="card-header">
+                <h2><i class="fas fa-star"></i> Recommended For You</h2>
+                <a href="{{ url_for('products') }}" class="view-all">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recommended_products %}
+                <div class="products-grid">
+                    {% for product in recommended_products %}
+                    <div class="product-card">
+                        <div class="product-image">
+                            <div class="image-placeholder">
+                                <i class="fas fa-seedling"></i>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <h4 class="product-name">{{ product.name }}</h4>
+                            <p class="product-category">{{ product.category|title }}</p>
+                            <div class="product-meta">
+                                <span class="product-price">${{ "%.2f"|format(product.price) }}/{{ product.unit }}</span>
+                                <span class="product-farmer">By {{ product.farmer_name }}</span>
+                            </div>
+                            <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn btn-primary btn-sm btn-block">
+                                <i class="fas fa-cart-plus"></i> Add to Cart
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-seedling"></i>
+                    <h3>No products available</h3>
+                    <p>Check back later for fresh farm products</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}

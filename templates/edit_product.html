@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-page">
+    <h1>Edit Product</h1>
+    
+    <form method="POST" class="product-form">
+        <div class="form-group">
+            <label for="name">Product Name:</label>
+            <input type="text" id="name" name="name" value="{{ product.name }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description:</label>
+            <textarea id="description" name="description" rows="3">{{ product.description or '' }}</textarea>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="price">Price ($):</label>
+                <input type="number" id="price" name="price" step="0.01" min="0" value="{{ product.price }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="unit">Unit:</label>
+                <select id="unit" name="unit" required>
+                    <option value="kg" {% if product.unit == 'kg' %}selected{% endif %}>Kilogram (kg)</option>
+                    <option value="g" {% if product.unit == 'g' %}selected{% endif %}>Gram (g)</option>
+                    <option value="lb" {% if product.unit == 'lb' %}selected{% endif %}>Pound (lb)</option>
+                    <option value="piece" {% if product.unit == 'piece' %}selected{% endif %}>Piece</option>
+                    <option value="bunch" {% if product.unit == 'bunch' %}selected{% endif %}>Bunch</option>
+                    <option value="dozen" {% if product.unit == 'dozen' %}selected{% endif %}>Dozen</option>
+                    <option value="liter" {% if product.unit == 'liter' %}selected{% endif %}>Liter</option>
+                    <option value="pack" {% if product.unit == 'pack' %}selected{% endif %}>Pack</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="availability">Available Quantity:</label>
+                <input type="number" id="availability" name="availability" min="1" value="{{ product.availability }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="category">Category:</label>
+                <select id="category" name="category" required>
+                    <option value="vegetables" {% if product.category == 'vegetables' %}selected{% endif %}>Vegetables</option>
+                    <option value="fruits" {% if product.category == 'fruits' %}selected{% endif %}>Fruits</option>
+                    <option value="grains" {% if product.category == 'grains' %}selected{% endif %}>Grains</option>
+                    <option value="dairy" {% if product.category == 'dairy' %}selected{% endif %}>Dairy</option>
+                    <option value="meat" {% if product.category == 'meat' %}selected{% endif %}>Meat & Poultry</option>
+                    <option value="herbs" {% if product.category == 'herbs' %}selected{% endif %}>Herbs & Spices</option>
+                    <option value="other" {% if product.category == 'other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Update Product</button>
+            <a href="{{ url_for('farmer_dashboard') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

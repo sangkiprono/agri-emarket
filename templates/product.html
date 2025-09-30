@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Products - Agri E-Market</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        .navbar {
+            background: #2e7d32;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 1rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .page-title {
+            text-align: center;
+            margin: 2rem 0;
+            color: #333;
+        }
+        
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .filter-group select, .filter-group input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .product-name {
+            font-weight: bold;
+            margin: 10px 0;
+            color: #333;
+        }
+        
+        .product-price {
+            color: #2e7d32;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 10px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        
+        .add-to-cart-btn:hover {
+            background: #45a049;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">🌱 Agri E-Market</div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/products">Products</a>
+            <a href="/cart">🛒 Cart</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 class="page-title">Browse Agricultural Products</h1>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <select id="category-filter">
+                    <option value="">All Categories</option>
+                    <option value="vegetables">Vegetables</option>
+                    <option value="fruits">Fruits</option>
+                    <option value="grains">Grains</option>
+                    <option value="dairy">Dairy</option>
+                    <option value="tools">Farming Tools</option>
+                </select>
+                
+                <input type="text" id="search-input" placeholder="Search products...">
+                
+                <select id="sort-by">
+                    <option value="name">Sort by Name</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="products-grid" id="products-grid">
+            <div class="loading">Loading agricultural products...</div>
+        </div>
+    </div>
+
+    <script>
+        // Sample agricultural products data
+        const agriculturalProducts = [
+            {
+                id: 1,
+                name: "Fresh Tomatoes",
+                price: 2.99,
+                category: "vegetables",
+                image: "/static/images/tomato.jpg",
+                unit: "per kg"
+            },
+            {
+                id: 2,
+                name: "Organic Potatoes",
+                price: 1.99,
+                category: "vegetables", 
+                image: "/static/images/potato.jpg",
+                unit: "per kg"
+            },
+            {
+                id: 3,
+                name: "Fresh Apples",
+                price: 3.49,
+                category: "fruits",
+                image: "/static/images/apple.jpg",
+                unit: "per kg"
+            },
+            {
+                id: 4,
+                name: "Wheat Grain",
+                price: 0.99,
+                category: "grains",
+                image: "/static/images/wheat.jpg",
+                unit: "per kg"
+            },
+            {
+                id: 5,
+                name: "Fresh Milk",
+                price: 1.49,
+                category: "dairy",
+                image: "/static/images/milk.jpg",
+                unit: "per liter"
+            },
+            {
+                id: 6,
+                name: "Garden Shovel",
+                price: 15.99,
+                category: "tools",
+                image: "/static/images/shovel.jpg",
+                unit: "each"
+            }
+        ];
+
+        // Display products
+        function displayProducts(products) {
+            const grid = document.getElementById('products-grid');
+            
+            if (products.length === 0) {
+                grid.innerHTML = '<div class="loading">No products found.</div>';
+                return;
+            }
+            
+            grid.innerHTML = products.map(product => `
+                <div class="product-card">
+                    <div class="product-image">
+                        🚜 Product Image
+                    </div>
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-price">$${product.price} ${product.unit}</div>
+                    <div style="color: #666; font-size: 0.9em;">Category: ${product.category}</div>
+                    <button class="add-to-cart-btn" onclick="addToCart(${product.id})">
+                        Add to Cart
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Filter products
+        function filterProducts() {
+            const category = document.getElementById('category-filter').value;
+            const search = document.getElementById('search-input').value.toLowerCase();
+            
+            let filtered = agriculturalProducts;
+            
+            if (category) {
+                filtered = filtered.filter(product => product.category === category);
+            }
+            
+            if (search) {
+                filtered = filtered.filter(product => 
+                    product.name.toLowerCase().includes(search)
+                );
+            }
+            
+            displayProducts(filtered);
+        }
+
+        // Add to cart function
+        function addToCart(productId) {
+            const product = agriculturalProducts.find(p => p.id === productId);
+            if (product) {
+                alert(`Added ${product.name} to cart! 🛒`);
+                // Here you would typically make an API call to add to cart
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            displayProducts(agriculturalProducts);
+            
+            // Add event listeners for filters
+            document.getElementById('category-filter').addEventListener('change', filterProducts);
+            document.getElementById('search-input').addEventListener('input', filterProducts);
+            document.getElementById('sort-by').addEventListener('change', filterProducts);
+        });
+    </script>
+</body>
+</html>

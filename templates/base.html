@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri E-Market - {% block title %}Fresh Farm Products{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="nav-brand">
+                <i class="fas fa-seedling"></i> Agri E-Market
+            </a>
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}" class="nav-link">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="{{ url_for('products') }}" class="nav-link">
+                    <i class="fas fa-store"></i> Products
+                </a>
+                
+                {% if session.user_id %}
+                    {% if session.user_type == 'farmer' %}
+                        <a href="{{ url_for('farmer_dashboard') }}" class="nav-link">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                        <a href="{{ url_for('add_product') }}" class="nav-link">
+                            <i class="fas fa-plus"></i> Add Product
+                        </a>
+                    {% elif session.user_type == 'admin' %}
+                        <a href="{{ url_for('admin_dashboard') }}" class="nav-link">
+                            <i class="fas fa-cog"></i> Admin
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('cart') }}" class="nav-link cart-link">
+                            <i class="fas fa-shopping-cart"></i> Cart
+                            {% if session.get('cart') %}
+                                <span class="cart-badge">{{ session.cart|length }}</span>
+                            {% endif %}
+                        </a>
+                        <a href="{{ url_for('buyer_dashboard') }}" class="nav-link">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    {% endif %}
+                    
+                    <div class="user-dropdown">
+                        <button class="user-toggle">
+                            <i class="fas fa-user-circle"></i>
+                            <span>{{ session.full_name }}</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu">
+                            <div class="user-info">
+                                <strong>{{ session.full_name }}</strong>
+                                <small>{{ session.user_type|title }}</small>
+                            </div>
+                            <a href="{{ url_for('logout') }}" class="dropdown-item">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline">
+                        <i class="fas fa-user-plus"></i> Register
+                    </a>
+                {% endif %}
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button class="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu">
+        <div class="mobile-links">
+            <a href="{{ url_for('index') }}" class="mobile-link">
+                <i class="fas fa-home"></i> Home
+            </a>
+            <a href="{{ url_for('products') }}" class="mobile-link">
+                <i class="fas fa-store"></i> Products
+            </a>
+            
+            {% if session.user_id %}
+                {% if session.user_type == 'farmer' %}
+                    <a href="{{ url_for('farmer_dashboard') }}" class="mobile-link">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('add_product') }}" class="mobile-link">
+                        <i class="fas fa-plus"></i> Add Product
+                    </a>
+                {% elif session.user_type == 'admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="mobile-link">
+                        <i class="fas fa-cog"></i> Admin
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('cart') }}" class="mobile-link">
+                        <i class="fas fa-shopping-cart"></i> Cart
+                        {% if session.get('cart') %}
+                            <span class="cart-badge">{{ session.cart|length }}</span>
+                        {% endif %}
+                    </a>
+                    <a href="{{ url_for('buyer_dashboard') }}" class="mobile-link">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                {% endif %}
+                
+                <div class="mobile-user-info">
+                    <strong>{{ session.full_name }}</strong>
+                    <small>{{ session.user_type|title }}</small>
+                </div>
+                <a href="{{ url_for('logout') }}" class="mobile-link">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="mobile-link">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+                <a href="{{ url_for('register') }}" class="mobile-link">
+                    <i class="fas fa-user-plus"></i> Register
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        <div class="flash-content">
+                            <i class="flash-icon 
+                                {% if category == 'success' %}fas fa-check-circle
+                                {% elif category == 'error' %}fas fa-exclamation-circle
+                                {% elif category == 'warning' %}fas fa-exclamation-triangle
+                                {% else %}fas fa-info-circle{% endif %}">
+                            </i>
+                            <span>{{ message }}</span>
+                        </div>
+                        <button class="flash-close">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Agri E-Market</h3>
+                    <p>Connecting local farmers directly with consumers for fresh, sustainable produce.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <a href="{{ url_for('index') }}">Home</a>
+                    <a href="{{ url_for('products') }}">Products</a>
+                    <a href="{{ url_for('register') }}">Register</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p><i class="fas fa-envelope"></i> info@agri-emarket.com</p>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Agri E-Market. All rights reserved. | Connecting Farmers & Consumers</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

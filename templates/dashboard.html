@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard">
+    <h1>Farmer Dashboard</h1>
+    
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Products</h3>
+            <p class="stat-number">{{ total_products }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Orders</h3>
+            <p class="stat-number">{{ total_orders }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Pending Orders</h3>
+            <p class="stat-number">{{ pending_orders }}</p>
+        </div>
+    </div>
+
+    <!-- Products Section -->
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2>My Products</h2>
+            <a href="{{ url_for('add_product') }}" class="btn btn-primary">Add New Product</a>
+        </div>
+        
+        {% if products %}
+        <div class="products-table">
+            {% for product in products %}
+            <div class="product-row">
+                <div class="product-info">
+                    <h4>{{ product.name }}</h4>
+                    <p>${{ "%.2f"|format(product.price) }} / {{ product.unit }}</p>
+                    <p>Available: {{ product.availability }}</p>
+                    <span class="status {{ 'approved' if product.is_approved else 'pending' }}">
+                        {{ 'Approved' if product.is_approved else 'Pending Approval' }}
+                    </span>
+                </div>
+                <div class="product-actions">
+                    <a href="{{ url_for('edit_product', product_id=product.id) }}" class="btn btn-sm">Edit</a>
+                    <a href="{{ url_for('delete_product', product_id=product.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this product?')">Delete</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>No products yet. <a href="{{ url_for('add_product') }}">Add your first product!</a></p>
+        {% endif %}
+    </div>
+
+    <!-- Orders Section -->
+    <div class="dashboard-section">
+        <h2>Recent Orders</h2>
+        {% if orders %}
+        <div class="orders-table">
+            {% for order in orders %}
+            <div class="order-row">
+                <div class="order-info">
+                    <h4>Order #{{ order.id }}</h4>
+                    <p>Customer: {{ order.buyer_name }}</p>
+                    <p>Total: ${{ "%.2f"|format(order.order_total or order.total_amount) }}</p>
+                    <span class="status {{ order.status }}">{{ order.status|title }}</span>
+                </div>
+                <div class="order-date">
+                    {{ order.created_at[:10] }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>No orders yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

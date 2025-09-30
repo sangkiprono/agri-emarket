@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="checkout-page">
+    <h1>Checkout</h1>
+    
+    <div class="checkout-container">
+        <div class="order-summary">
+            <h2>Order Summary</h2>
+            {% for item in cart_products %}
+            <div class="checkout-item">
+                <h4>{{ item.product.name }}</h4>
+                <p>{{ item.quantity }} x ${{ "%.2f"|format(item.product.price) }}</p>
+                <p class="item-total">${{ "%.2f"|format(item.item_total) }}</p>
+            </div>
+            {% endfor %}
+            <div class="checkout-total">
+                <h3>Total: ${{ "%.2f"|format(total) }}</h3>
+            </div>
+        </div>
+
+        <div class="checkout-form">
+            <h2>Delivery Information</h2>
+            <form method="POST">
+                <div class="form-group">
+                    <label for="delivery_address">Delivery Address:</label>
+                    <textarea id="delivery_address" name="delivery_address" rows="3" required placeholder="Enter your complete delivery address"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="payment_method">Payment Method:</label>
+                    <select id="payment_method" name="payment_method" required>
+                        <option value="cash_on_delivery">Cash on Delivery</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-large">Place Order</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

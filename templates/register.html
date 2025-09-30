@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h2>Join Agri E-Market</h2>
+        <p>Create your account</p>
+        
+        <form method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+                <input type="text" id="full_name" name="full_name" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="user_type">I want to:</label>
+                <select id="user_type" name="user_type" required>
+                    <option value="">Select role</option>
+                    <option value="buyer">Buy Products</option>
+                    <option value="farmer">Sell Products</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="location">Location:</label>
+                <input type="text" id="location" name="location">
+            </div>
+            
+            <div class="form-group" id="farm-details-group" style="display: none;">
+                <label for="farm_details">Farm Details:</label>
+                <textarea id="farm_details" name="farm_details" rows="3"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="contact">Contact Info:</label>
+                <input type="text" id="contact" name="contact">
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        </form>
+        
+        <p class="auth-switch">
+            Already have an account? <a href="{{ url_for('login') }}">Login here</a>
+        </p>
+    </div>
+</div>
+
+<script>
+document.getElementById('user_type').addEventListener('change', function() {
+    const farmDetailsGroup = document.getElementById('farm-details-group');
+    if (this.value === 'farmer') {
+        farmDetailsGroup.style.display = 'block';
+    } else {
+        farmDetailsGroup.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

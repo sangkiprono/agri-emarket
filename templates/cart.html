@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart{% endblock %}
+
+{% block content %}
+<div class="cart-container">
+    <div class="cart-header">
+        <h1><i class="fas fa-shopping-cart"></i> Shopping Cart</h1>
+        <p>Review your items before checkout</p>
+    </div>
+
+    {% if cart_products %}
+    <div class="cart-content">
+        <!-- Cart Items -->
+        <div class="cart-items">
+            {% for item in cart_products %}
+            <div class="cart-item" data-product-id="{{ item.product.id }}">
+                <div class="item-image">
+                    <div class="image-placeholder">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                </div>
+                
+                <div class="item-details">
+                    <h3 class="item-name">{{ item.product.name }}</h3>
+                    <p class="item-farmer">By {{ item.product.farmer_name or 'Local Farmer' }}</p>
+                    <p class="item-category">{{ item.product.category|title }}</p>
+                    <p class="item-price">${{ "%.2f"|format(item.product.price) }} / {{ item.product.unit }}</p>
+                </div>
+
+                <div class="item-controls">
+                    <div class="quantity-controls">
+                        <button class="quantity-btn minus" onclick="updateQuantity({{ item.product.id }}, -1)">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <input type="number" 
+                               class="quantity-input" 
+                               value="{{ item.quantity }}" 
+                               min="1" 
+                               max="{{ item.product.availability }}"
+                               onchange="setQuantity({{ item.product.id }}, this.value)">
+                        <button class="quantity-btn plus" onclick="updateQuantity({{ item.product.id }}, 1)">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="item-total">
+                        ${{ "%.2f"|format(item.item_total) }}
+                    </div>
+
+                    <button class="remove-btn" onclick="removeFromCart({{ item.product.id }})" title="Remove item">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Cart Summary -->
+        <div class="cart-summary">
+            <div class="summary-card">
+                <h3>Order Summary</h3>
+                
+                <div class="summary-row">
+                    <span>Subtotal ({{ cart_products|length }} items)</span>
+                    <span>${{ "%.2f"|format(total) }}</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span>Delivery Fee</span>
+                    <span>$2.99</span>
+                </div>
+                
+                <div class="summary-row total">
+                    <span><strong>Total</strong></span>
+                    <span><strong>${{ "%.2f"|format(total + 2.99) }}</strong></span>
+                </div>
+
+                <div class="summary-actions">
+                    <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-block">
+                        <i class="fas fa-credit-card"></i> Proceed to Checkout
+                    </a>
+                    
+                    <button class="btn btn-outline btn-block" onclick="clearCart()">
+                        <i class="fas fa-trash"></i> Clear Cart
+                    </button>
+                    
+                    <a href="{{ url_for('products') }}" class="btn btn-secondary btn-block">
+                        <i class="fas fa-arrow-left"></i> Continue Shopping
+                    </a>
+                </div>
+            </div>
+
+            <div class="security-badges">
+                <div class="badge">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Secure Checkout</span>
+                </div>
+                <div class="badge">
+                    <i class="fas fa-truck"></i>
+                    <span>Fresh Delivery</span>
+                </div>
+                <div class="badge">
+                    <i class="fas fa-undo"></i>
+                    <span>Easy Returns</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Empty Cart State -->
+    <div class="empty-cart">
+        <div class="empty-icon">
+            <i class="fas fa-shopping-cart"></i>
+        </div>
+        <h2>Your cart is empty</h2>
+        <p>Add some fresh farm products to get started!</p>
+        <a href="{{ url_for('products') }}" class="btn btn-primary">
+            <i class="fas fa-store"></i> Browse Products
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Update quantity by increment/decrement
+function updateQuantity(productId, change) {
+    const currentQuantity = parseInt(document.querySelector(`.cart-item[data-product-id="${productId}"] .quantity-input`).value);
+    const newQuantity = currentQuantity + change;
+    
+    if (newQuantity >= 1) {
+        setQuantity(productId, newQuantity);
+    }
+}
+
+// Set specific quantity
+function setQuantity(productId, quantity) {
+    quantity = parseInt(quantity);
+    
+    if (quantity < 1) {
+        removeFromCart(productId);
+        return;
+    }
+
+    fetch(`/update-cart/${productId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ quantity: quantity })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload(); // Reload to update totals
+        } else {
+            alert(data.message || 'Error updating quantity');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error updating quantity');
+    });
+}
+
+// Remove item from cart
+function removeFromCart(productId) {
+    if (confirm('Are you sure you want to remove this item from your cart?')) {
+        fetch(`/remove-from-cart/${productId}`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Remove item from DOM
+                document.querySelector(`.cart-item[data-product-id="${productId}"]`).remove();
+                
+                // If cart is empty, show empty state
+                if (document.querySelectorAll('.cart-item').length === 0) {
+                    location.reload();
+                } else {
+                    location.reload(); // Reload to update totals
+                }
+            } else {
+                alert(data.message || 'Error removing item');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error removing item');
+        });
+    }
+}
+
+// Clear entire cart
+function clearCart() {
+    if (confirm('Are you sure you want to clear your entire cart?')) {
+        fetch('/clear-cart', {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.message || 'Error clearing cart');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error clearing cart');
+        });
+    }
+}
+</script>
+{% endblock %}
